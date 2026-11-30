@@ -2,7 +2,7 @@
 /**
  * Date navigation template functions.
  *
- * Previous and next links between day, month, and year archives.
+ * Previous, next, and up links between day, month, and year archives.
  *
  * @package TempusFugit
  * @since 1.2.0
@@ -86,12 +86,53 @@ function tempus_get_adjacent_date_link( $previous = true, $text = '%title' ) {
 }
 
 /**
+ * Returns a link to the archive that contains the current date archive.
+ *
+ * A day goes up to its month, a month to its year, and a week or day of the year to its year
+ * (for a week, the ISO-8601 year in its URL). The containing archive always has posts, since it
+ * includes the current one's.
+ *
+ * @since 1.4.0
+ *
+ * @param string $text Optional. Link text. `%title` is replaced with the containing archive's
+ *                     date, such as "June 2020" or "2020". Default '%title'.
+ * @return string|false Anchor tag HTML, an empty string on year archives, which have no parent,
+ *                      or false if this is not a day, month, year, week, or day-of-year archive.
+ */
+function tempus_get_parent_date_link( $text = '%title' ) {
+	$period = tempus_get_archive_period();
+	if ( ! $period ) {
+		return false;
+	}
+	$start = $period['start'];
+	switch ( $period['type'] ) {
+		case 'day':
+			$link  = get_month_link( $start->format( 'Y' ), $start->format( 'm' ) );
+			$label = wp_date( _x( 'F Y', 'monthly archives date format', 'tempus-fugit' ), $start->getTimestamp() );
+			break;
+		case 'month':
+		case 'dayofyear':
+			$link  = get_year_link( $start->format( 'Y' ) );
+			$label = $start->format( 'Y' );
+			break;
+		case 'week':
+			$link  = get_year_link( $start->format( 'o' ) );
+			$label = $start->format( 'o' );
+			break;
+		default:
+			return '';
+	}
+	return '<a href="' . esc_url( $link ) . '" rel="up">' . wp_kses_post( str_replace( '%title', esc_html( $label ), $text ) ) . '</a>';
+}
+
+/**
  * Returns previous/next navigation markup for a date archive.
  *
  * Mirrors the markup of core's `get_the_post_navigation()`.
  *
  * @since 1.2.0
  * @since 1.3.0 Applies the `prev_text`, `next_text`, `screen_reader_text`, and `aria_label` arguments.
+ * @since 1.4.0 Added the `up` and `up_text` arguments, and returns an empty string when there are no links.
  *
  * @param array $args {
  *     Optional. Navigation arguments. Default empty array.
@@ -100,13 +141,17 @@ function tempus_get_adjacent_date_link( $previous = true, $text = '%title' ) {
  *                                      date. Default '%title'.
  *     @type string $next_text          Next link text. `%title` is replaced with the archive's date.
  *                                      Default '%title'.
+ *     @type bool   $up                 Whether to include a link to the containing archive, between
+ *                                      the previous and next links. Default false.
+ *     @type string $up_text            Up link text. `%title` is replaced with the containing
+ *                                      archive's date. Default '%title'.
  *     @type string $screen_reader_text Screen reader text for the nav heading.
  *                                      Default 'Date navigation'.
  *     @type string $aria_label         ARIA label for the nav element. Default is the
  *                                      screen reader text.
  *     @type string $class              Custom class for the nav element. Default 'date-navigation'.
  * }
- * @return string Navigation markup.
+ * @return string Navigation markup, or an empty string when there are no links.
  */
 function tempus_get_the_date_navigation( $args = array() ) {
 	$args = wp_parse_args(
@@ -114,6 +159,8 @@ function tempus_get_the_date_navigation( $args = array() ) {
 		array(
 			'prev_text'          => '%title',
 			'next_text'          => '%title',
+			'up'                 => false,
+			'up_text'            => '%title',
 			/* translators: Hidden accessibility text. */
 			'screen_reader_text' => __( 'Date navigation', 'tempus-fugit' ),
 			'aria_label'         => '',
@@ -129,9 +176,18 @@ function tempus_get_the_date_navigation( $args = array() ) {
 		$previous = '<div class="nav-previous">' . $previous . '</div>';
 	}
 
+	$up = $args['up'] ? tempus_get_parent_date_link( $args['up_text'] ) : '';
+	if ( $up ) {
+		$up = '<div class="nav-up">' . $up . '</div>';
+	}
+
 	$next = tempus_get_adjacent_date_link( false, $args['next_text'] );
 	if ( $next ) {
 		$next = '<div class="nav-next">' . $next . '</div>';
+	}
+
+	if ( ! $previous && ! $up && ! $next ) {
+		return '';
 	}
 
 	$template = '
@@ -139,5 +195,5 @@ function tempus_get_the_date_navigation( $args = array() ) {
 			<h2 class="screen-reader-text">%2$s</h2>
 			<div class="nav-links">%3$s</div>
 		</nav>';
-	return sprintf( $template, sanitize_html_class( $args['class'] ), esc_html( $args['screen_reader_text'] ), $previous . $next, esc_attr( $args['aria_label'] ) );
+	return sprintf( $template, sanitize_html_class( $args['class'] ), esc_html( $args['screen_reader_text'] ), $previous . $up . $next, esc_attr( $args['aria_label'] ) );
 }

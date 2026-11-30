@@ -94,6 +94,17 @@ function tempus_get_archive_date_query() {
 	foreach ( $properties as $var ) {
 		$return[ $var ] = get_query_var( $var );
 	}
+	// Plain permalinks express date archives as m=YYYY, YYYYMM, or YYYYMMDD; split it as WP_Query does.
+	$m = preg_replace( '/[^0-9]/', '', (string) get_query_var( 'm' ) );
+	if ( strlen( $m ) >= 4 && empty( $return['year'] ) ) {
+		$return['year'] = (int) substr( $m, 0, 4 );
+		if ( strlen( $m ) >= 6 ) {
+			$return['monthnum'] = (int) substr( $m, 4, 2 );
+		}
+		if ( strlen( $m ) >= 8 ) {
+			$return['day'] = (int) substr( $m, 6, 2 );
+		}
+	}
 	$return = array_filter( $return );
 	if ( is_array( get_query_var( 'date_query' ) ) ) {
 		$date_query = wp_array_slice_assoc( get_query_var( 'date_query' ), $properties );

@@ -345,7 +345,8 @@ class Tempus_OnThisDay_Widget extends WP_Widget {
 		 * @param WP_Post $post  The post.
 		 */
 		$title = apply_filters( 'tempus_widget_post_title', $title, $post );
-		return trim( $title );
+		// The characters trim() strips before PHP 8.6, which adds the form feed to its default.
+		return trim( $title, " \n\r\t\v\x00" );
 	}
 
 	/**
