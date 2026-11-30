@@ -1,10 +1,10 @@
 # Tempus Fugit #
 **Contributors:** [dshanske](https://profiles.wordpress.org/dshanske)  
 **Tags:** time, archive, date, onthisday  
-**Stable tag:** 1.3.0  
+**Stable tag:** 1.4.0  
 **Requires at least:** 6.2  
 **Requires PHP:** 7.4  
-**Tested up to:** 7.1  
+**Tested up to:** 7.2  
 **License:** GPLv2 or later  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -47,6 +47,10 @@ So I split all of these time based enhancements into their own thing.
 Development of version 1.3.0 was assisted by Claude Code, an AI coding assistant from Anthropic. Claude reviewed the plugin and proposed bug fixes, security hardening, documentation, and an automated test suite. Each change was submitted as a separate pull request and was reviewed and merged by the plugin author, who remains responsible for the plugin and its support.
 
 ## Changelog ##
+
+### Version 1.4.0 ( 2026-11-29 ) ###
+* Add functions for up links on date archives
+* Fix plain permalinks
 
 ### Version 1.3.0 ( 2026-09-30 ) ###
 * Requires WordPress 6.2 and PHP 7.4. Tested up to WordPress 7.1, and with ClassicPress 2.
